@@ -1,0 +1,435 @@
+{
+  "name": "Linkedin Post Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "LinkedIn Post Generator",
+        "formDescription": "Enter your topic and context to generate a professional LinkedIn post",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Topic",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Context / Description",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Tone",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Professional"
+                  },
+                  {
+                    "option": "Conversational"
+                  },
+                  {
+                    "option": "Storytelling"
+                  },
+                  {
+                    "option": "Bold & Direct"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d1b0b9b3-916d-4ac9-8e4f-aa833ae9ef9e",
+      "name": "On form submission",
+      "webhookId": "f1fef6ae-a0be-49c7-9880-2bafe4c272bb"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert LinkedIn content writer for startups and entrepreneurs.\n\nWrite a high-quality, humanised, professional LinkedIn post based on:\n\nTopic: {{ $('On form submission').item.json['Topic'] }}\nContext: {{ $('On form submission').item.json['Context / Description'] }}\nTone: {{ $('On form submission').item.json['Tone'] }}\n\nFollow these rules strictly:\n- Start with a powerful hook (1 short punchy line)\n- Each paragraph = max 2 lines\n- Build a story or argument logically\n- Sound human, not robotic\n- End with a strong insight or lesson\n- Add 5 relevant hashtags at the end\n- Total length: 150-250 words\n- No emojis\n- No generic corporate language",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        240,
+        -32
+      ],
+      "id": "68fea83d-130a-4a0f-aaa4-72f0bd7f06df",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        256,
+        208
+      ],
+      "id": "49eb03e6-937e-48d1-ac28-0cdd8bb57529",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "4lWjVQgpU0IofLX4",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bdd11338-e08c-4127-b1de-d20c1d95d99c",
+              "name": "linkedin_post",
+              "value": "={{ $('Basic LLM Chain').item.json.text }}",
+              "type": "string"
+            },
+            {
+              "id": "c250307d-0303-4b67-a18f-0c3cefc0a3a6",
+              "name": "image_url",
+              "value": "=https://api.unsplash.com/photos/random?query={{ encodeURIComponent($('On form submission').item.json['Topic']) }}&orientation=landscape&client_id=s3IguJpbwQfmzjdLYzRXkJaVSm2an-Crdn7PWZDqPDg",
+              "type": "string"
+            },
+            {
+              "id": "6e625640-6464-4a11-883f-af00b4c15e46",
+              "name": "Topic",
+              "value": "={{ $('On form submission').item.json['Topic'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        592,
+        -32
+      ],
+      "id": "8c8f5a5c-63e9-4de7-b1f6-c623b1334299",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.image_url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        800,
+        -32
+      ],
+      "id": "7711331a-f910-45ec-b16f-4e533de35319",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cf60e530-9541-45fb-9fdd-0d3b03fa10a8",
+              "name": "final_image_url",
+              "value": "={{ $json.urls.regular }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "include": "selected",
+        "includeFields": "linkedin_post, topic",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1008,
+        -32
+      ],
+      "id": "5fd2f37f-e8bd-4cec-9836-aaa58d0ec263",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1OVyzh_WDfUOD5PoI93zvjGmTlSk4-IyQBkFw_jP3ypI",
+          "mode": "list",
+          "cachedResultName": "LinkedIn Post Generator",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OVyzh_WDfUOD5PoI93zvjGmTlSk4-IyQBkFw_jP3ypI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1OVyzh_WDfUOD5PoI93zvjGmTlSk4-IyQBkFw_jP3ypI/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Topic": "={{ $('On form submission').item.json['Topic'] }}",
+            "LinkedIn Post": "={{ $('Basic LLM Chain').item.json.text }}",
+            "Image URL": "={{ $json.final_image_url }}",
+            "Date": "={{ $now }}"
+          },
+          "matchingColumns": [
+            "Topic"
+          ],
+          "schema": [
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "LinkedIn Post",
+              "displayName": "LinkedIn Post",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Image URL",
+              "displayName": "Image URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1216,
+        -32
+      ],
+      "id": "406fab0e-dc55-4084-b21a-5f678e8c97b3",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "crMB1QoecnpqYfhh",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "5143820750",
+        "file": "={{ $('Edit Fields1').item.json.final_image_url }}",
+        "additionalFields": {
+          "caption": "=🚀 LinkedIn Post Ready!\n\nTopic: {{ $('On form submission').item.json['Topic'] }}\n\n{{ $('Basic LLM Chain1').item.json.text }}\n\n{{ $('Basic LLM Chain').item.json.text.slice(0, 700) }}...\n\n✅ APPROVE or ❌ REJECT?"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1840,
+        -32
+      ],
+      "id": "78a85aca-7805-42a1-9c45-dde2628add75",
+      "name": "Send a photo message",
+      "webhookId": "47a7f77d-cb08-4c9b-8b8a-e070d0e050c8",
+      "credentials": {
+        "telegramApi": {
+          "id": "KIFuoJVBkkFTzl8w",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a LinkedIn hashtag expert.\n\nBased on this LinkedIn post topic and content, generate exactly 8 highly relevant, trending hashtags.\n\nTopic: {{ $('On form submission').item.json['Topic'] }}\n\nPost: {{ $('Basic LLM Chain').item.json.text }}\n\nRules:\n- Only return hashtags, nothing else\n- Mix popular and niche hashtags\n- No spaces in hashtags\n- Format: #Tag1 #Tag2 #Tag3 ...",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1424,
+        -32
+      ],
+      "id": "dede4658-ee0f-4eff-ba56-0ef3ff556414",
+      "name": "Basic LLM Chain1"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1456,
+        160
+      ],
+      "id": "e78a6749-c3cc-4c3c-a171-419a0f772e9f",
+      "name": "Groq Chat Model1",
+      "credentials": {
+        "groqApi": {
+          "id": "4lWjVQgpU0IofLX4",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a photo message": {
+      "main": [
+        []
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain1": {
+      "main": [
+        [
+          {
+            "node": "Send a photo message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "23815fea-20fa-403b-8e75-4bcb2d25695d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5f420e1f843f336a55bda8989fe62e20667a7763901cff0c5078e29b6c6ee380"
+  },
+  "nodeGroups": [],
+  "id": "hfdRhnCp7XDITABL",
+  "tags": []
+}
